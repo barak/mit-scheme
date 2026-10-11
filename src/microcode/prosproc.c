@@ -37,6 +37,7 @@ USA.
    #if !(defined(HAVE_DECL_ENVIRON) && HAVE_DECL_ENVIRON)
       #if defined(HAVE_DECL___ENVIRON) && HAVE_DECL___ENVIRON
          #define environ __environ
+      #elif defined(MUSL)
       #else
          extern char ** environ;
       #endif
