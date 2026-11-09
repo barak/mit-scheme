@@ -2265,6 +2265,11 @@ These are the standard order and equality predicates on fixnums.  When
 compiled, they do not check the types of their arguments.
 @end deffn
 
+@deffn procedure fix:min fixnum fixnum fixnum...
+@deffnx procedure fix:max fixnum fixnum fixnum...
+Returns the min or max of two or more fixnums.
+@end deffn
+
 @deffn procedure fix:zero? fixnum
 @deffnx procedure fix:positive? fixnum
 @deffnx procedure fix:negative? fixnum
