@@ -404,13 +404,13 @@ Returns @var{char} with any bucky bits removed.  The result is
 guaranteed to satisfy @code{bitless-char?}.
 @end deffn
 
-@deffn procedure char-predicate char
+@deffn procedure char=-predicate char
 Returns a procedure of one argument that returns @code{#t} if its
 argument is a character @code{char=?} to @var{char}, otherwise it
 returns @code{#f}.
 @end deffn
 
-@deffn procedure char-ci-predicate char
+@deffn procedure char-ci=-predicate char
 Returns a procedure of one argument that returns @code{#t} if its
 argument is a character @code{char-ci=?} to @var{char}, otherwise it
 returns @code{#f}.
