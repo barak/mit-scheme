@@ -241,7 +241,11 @@ OS_open_unix_stream_socket (const char * filename, int argno)
 
   memset((&address), 0, (sizeof (address)));
   (address . sun_family) = AF_UNIX;
+  /* This strncpy is correct; it really does not require NUL termination. */
+  _Pragma("GCC diagnostic push");
+  _Pragma("GCC diagnostic ignored \"-Wstringop-truncation\"");
   strncpy ((address . sun_path), filename, (sizeof (address . sun_path)));
+  _Pragma("GCC diagnostic pop");
   do_connect (s, ((struct sockaddr *) (&address)), (sizeof (address)));
 
   transaction_commit ();
@@ -314,7 +318,11 @@ OS_create_unix_server_socket (const char * filename, int argno)
 
   memset((&address), 0, (sizeof (address)));
   (address . sun_family) = AF_UNIX;
+  /* This strncpy is correct; it really does not require NUL termination. */
+  _Pragma("GCC diagnostic push");
+  _Pragma("GCC diagnostic ignored \"-Wstringop-truncation\"");
   strncpy ((address . sun_path), filename, (sizeof (address . sun_path)));
+  _Pragma("GCC diagnostic pop");
   STD_VOID_SYSTEM_CALL
     (syscall_bind,
      (UX_bind ((CHANNEL_DESCRIPTOR (channel)),
