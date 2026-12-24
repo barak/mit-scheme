@@ -131,7 +131,7 @@ x_store_color (struct xcolormap * xcm,
 void
 x_store_colors (struct xcolormap * xcm,
 		unsigned int * color_vector,
-		unsigned int n_colors)
+		unsigned long n_colors)
 {
   XColor * colors = malloc (n_colors * (sizeof (XColor)));
   unsigned int * vector_scan = color_vector;

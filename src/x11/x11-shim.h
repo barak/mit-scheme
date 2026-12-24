@@ -156,7 +156,7 @@ extern long x_allocate_color (struct xcolormap * xcm, unsigned int red,
 			      unsigned int green, unsigned int blue);
 extern void x_store_color (struct xcolormap * xcm,
 			   int pixel, int red, int green, int blue);
-extern void x_store_colors (struct xcolormap * xcm, int * color_vector,
+extern void x_store_colors (struct xcolormap * xcm, unsigned * color_vector,
 			    unsigned long n_colors);
 extern void x_query_color (struct xcolormap * xcm,
 			   unsigned long pixel,

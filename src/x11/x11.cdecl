@@ -686,7 +686,7 @@ USA.
 (extern void
 	x_store_colors
 	(xcm (* (struct xcolormap)))
-	(color_vector (* int))
+	(color_vector (* uint))
 	(n_colors ulong))
 
 (extern void
