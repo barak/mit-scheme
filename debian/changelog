@@ -1,3 +1,29 @@
+mit-scheme (12.1-16) unstable; urgency=medium
+
+  * Seed the random number generator afresh in every process. Its state
+    was saved in the image, so (random n) and (random-bytevector n) gave
+    the same results every time Scheme was started.
+  * Zero the padding in two more kinds of string that are written to
+    compiled files, to keep the build reproducible.
+  * Fixes from upstream:
+    - Check the length given to the bytevector, vector, string and
+      bit-string allocation primitives. A huge length could wrap around:
+      make-bytevector then gave an object that allowed reads and writes
+      outside its memory, and make-vector could crash.
+      https://savannah.gnu.org/bugs/?69124
+    - Avoid a use after free when writing a fasl file.
+      https://savannah.gnu.org/bugs/?69125
+    - amd64: compile left shifts by a constant of 31 or more.
+      https://savannah.gnu.org/bugs/?69126
+  * Let the garbage collector reclaim character sets. Edwin makes many,
+    so filling a lot of text would run out of memory. Thanks to Mayer
+    Goldberg for the report and the fix.
+  * Accept a "-*- coding: utf-8 -*-" comment inside a form on the first
+    two lines of a file; it used to be a read error.
+  * Note which patches have been applied upstream.
+
+ -- Barak A. Pearlmutter <bap@debian.org>  Thu, 24 Dec 2026 22:00:00 +0000
+
 mit-scheme (12.1-15) unstable; urgency=medium
 
   * Cross build dpkg-config patch (closes: #1152223)
