@@ -75,6 +75,7 @@ typedef unsigned long SCHEME_OBJECT;
 /* Machine dependencies */
 
 #ifndef HEAP_MALLOC
+#  include "os.h"
 #  define HEAP_MALLOC OS_malloc_init
 #endif
 
