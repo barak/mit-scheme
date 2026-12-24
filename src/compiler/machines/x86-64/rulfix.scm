@@ -541,12 +541,16 @@ USA.
 	       (LAP (SAL Q ,target (&U ,expt-of-2))
 		    (NEG Q ,target))
 	       (LAP (SAL Q ,target (&U ,expt-of-2))))))
-	;; It is tempting to use WITH-SIGNED-IMMEDIATE-OPERAND here to
-	;; get an operand for an otherwise common IMUL instruction,
-	;; but ternary IMUL takes a 32-bit immediate, whereas binary
-	;; IMUL takes an r/m and not an immediate, so these really
-	;; must be different cases.
-	((fits-in-signed-long? constant)
+	(else
+	 (imul-constant target constant))))
+
+(define (imul-constant target constant)
+  ;; It is tempting to use WITH-SIGNED-IMMEDIATE-OPERAND here to
+  ;; get an operand for an otherwise common IMUL instruction,
+  ;; but ternary IMUL takes a 32-bit immediate, whereas binary
+  ;; IMUL takes an r/m and not an immediate, so these really
+  ;; must be different cases.
+  (cond ((fits-in-signed-long? constant)
 	 ;; target must be a register!
 	 (LAP (IMUL Q ,target ,target (& ,constant))))
 	(else
@@ -819,9 +823,7 @@ USA.
 	   (if (and overflow? (> n 1))
 	       ;; SHL fails to set the overflow flag for n>1, so
 	       ;; instead we multiply by an immediate.
-	       (with-unsigned-immediate-operand (expt 2 n)
-		 (lambda (operand)
-		   (LAP (IMUL Q ,target ,target ,operand))))
+	       (imul-constant target (expt 2 n))
 	       (LAP (SHL Q ,target (&U ,n)))))
 	  (else
 	   (assert (not overflow?))
