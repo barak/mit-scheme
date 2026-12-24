@@ -48,10 +48,11 @@ USA.
    ? (ARG_REF (argument_number))					\
    : ((error_wrong_type_arg (argument_number)), ((SCHEME_OBJECT) 0)))
 
-SCHEME_OBJECT
+static SCHEME_OBJECT
 allocate_vector_internal (unsigned int type, unsigned int manifest_type,
                           unsigned long length, SCHEME_OBJECT ** fp)
 {
+  assert (length <= DATUM_MASK);
   SCHEME_OBJECT result = make_pointer_object (type, *fp);
   *(*fp)++ = make_object (manifest_type, length);
   *fp += length;
@@ -62,6 +63,8 @@ SCHEME_OBJECT
 allocate_non_marked_vector (unsigned int type, unsigned long length,
                             bool gc_check_p)
 {
+  if (length > DATUM_MASK)
+    error_external_return ();
   if (gc_check_p)
     Primitive_GC_If_Needed (1 + length);
   return allocate_vector_internal (type, TC_MANIFEST_NM_VECTOR, length, &Free);
@@ -71,6 +74,8 @@ SCHEME_OBJECT
 allocate_marked_vector (unsigned int type, unsigned long length,
                         bool gc_check_p)
 {
+  if (length > DATUM_MASK)
+    error_external_return ();
   if (gc_check_p)
     Primitive_GC_If_Needed (1 + length);
   return allocate_vector_internal (type, TC_MANIFEST_VECTOR, length, &Free);
@@ -79,15 +84,18 @@ allocate_marked_vector (unsigned int type, unsigned long length,
 SCHEME_OBJECT
 allocate_vector (unsigned long length, bool gc_check_p)
 {
+  if (length > DATUM_MASK)
+    error_external_return ();
   return allocate_marked_vector (TC_VECTOR, length, gc_check_p);
 }
 
-SCHEME_OBJECT
+static SCHEME_OBJECT
 make_marked_vector (unsigned int type,
 		    unsigned long length,
 		    SCHEME_OBJECT fill_value,
 		    bool gc_check_p)
 {
+  assert (length <= DATUM_MASK);
   if (gc_check_p)
     Primitive_GC_If_Needed (length + 1);
   SCHEME_OBJECT result = (make_pointer_object (type, Free));
@@ -100,6 +108,8 @@ make_marked_vector (unsigned int type,
 SCHEME_OBJECT
 make_vector (unsigned long length, SCHEME_OBJECT filler, bool gc_check_p)
 {
+  if (length > DATUM_MASK)
+    error_external_return ();
   return (make_marked_vector (TC_VECTOR, length, filler, gc_check_p));
 }
 
