@@ -139,10 +139,14 @@ UX_initialize_trap_recovery (void)
   initialize_ux_signal_codes ();
 }
 
-enum trap_state
-OS_set_trap_state (enum trap_state state)
+long
+OS_set_trap_state (long state)
 {
   enum trap_state old_trap_state = user_trap_state;
+
+  if ((state < 0) || (state >= ntrap_states))
+    return (-1);
+
   user_trap_state = state;
   trap_state = state;
   return (old_trap_state);

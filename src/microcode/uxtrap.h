@@ -899,11 +899,11 @@ enum trap_state
   trap_state_query,
   trap_state_recover,
   trap_state_exitting_soft,
-  trap_state_exitting_hard
+  trap_state_exitting_hard,
+  ntrap_states
 };
 
 extern void UX_initialize_trap_recovery (void);
-extern enum trap_state OS_set_trap_state (enum trap_state state);
 extern void hard_reset (SIGCONTEXT_T * scp);
 extern void soft_reset (void);
 extern void trap_handler

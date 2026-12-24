@@ -36,9 +36,8 @@ enum trap_state
   trap_state_query,
   trap_state_recover,
   trap_state_exitting_soft,
-  trap_state_exitting_hard
+  trap_state_exitting_hard,
+  ntrap_states
 };
-
-extern enum trap_state OS_set_trap_state (enum trap_state state);
 
 #endif /* SCM_NTTRAP_H */

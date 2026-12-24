@@ -43,5 +43,6 @@ extern const char * OS_error_code_to_message (unsigned int code);
 extern void OS_expect_sequential_access (void *start, void *end);
 extern void OS_expect_normal_access (void *start, void *end);
 extern void OS_free_pages (void *start, void *end);
+extern long OS_set_trap_state (long state);
 
 #endif /* SCM_OSTOP_H */
