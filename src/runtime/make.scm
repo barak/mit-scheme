@@ -456,6 +456,9 @@ USA.
   ;; Triggering that starts the initialization cascade.
   (seq:after-files-loaded 'trigger!))
 
+(call-pkg-init-proc '(runtime random-number)
+		    'reset-random-source-after-restore!)
+
 ;; Done very late since it will look up lots of global variables.
 (call-pkg-init-proc '(runtime library standard) 'finish-host-library-db!)
 
