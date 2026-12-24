@@ -101,9 +101,9 @@ if test ${GCC} = yes; then
 	[AC_MSG_RESULT([no])])
 fi
 
-AC_CHECK_PROG([PKG_CONFIG], [pkg-config], [yes])
+PKG_PROG_PKG_CONFIG
 
-if ! pkg-config --exists libpq 2>/dev/null; then
+if ! "$PKG_CONFIG" --exists libpq 2>/dev/null; then
     AC_MSG_ERROR([PostgreSQL not found.])
 fi
 
