@@ -263,9 +263,12 @@ END(scheme_to_interface)
 	//
 GLOBAL(interface_to_scheme)
 	// Restore value if it was in use, dynamic link if it was in
-	// use, Free, and stack_pointer.
+	// use, Free, and stack_pointer.  Note that while stored in
+	// REGBLOCK_VAL in the microcode, the dynamic link is tagged,
+	// but while in the machine DYNLINK register in compiled code,
+	// the dynamic link is an untagged address.
 	ldr	VAL, [REGS,#(REGBLOCK_VAL*8)]
-	mov	DYNLINK, VAL
+	and	DYNLINK, VAL, #DATUM_MASK
 	ADRL(FREE,Free)			// address of Free pointer
 	ldr	FREE, [FREE]		// load current Free pointer
 	ADRL(SSP,stack_pointer)		// address of stack pointer
