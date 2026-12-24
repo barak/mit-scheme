@@ -133,7 +133,9 @@ USA.
 (define (read-in-context db get-ctx)
   (let ((object (dispatch db (get-ctx))))
     (cond ((eof-object? object)	(error:premature-eof db))
-	  ((eq? object restart-reading) (error:unexpected-restart db))
+	  ;; The attributes have been processed, and there's no going back
+	  ;; to the top level from here, so just treat it as a comment.
+	  ((eq? object restart-reading) (read-in-context db get-ctx))
 	  (else object))))
 
 (define (ctx:object)
@@ -1182,11 +1184,6 @@ USA.
   (lambda (char port)
     (write-string "Unbalanced close parenthesis: " port)
     (write char port)))
-
-(define-read-error (unexpected-restart db)
-  (lambda (db port)
-    (write-string "Unexpected read restart on: " port)
-    (write (db-port db) port)))
 
 (define-read-error (unsupported-vector string)
   (lambda (string port)
