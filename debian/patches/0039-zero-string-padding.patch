@@ -1,0 +1,64 @@
+From: "Barak A. Pearlmutter" <barak+git@pearlmutter.net>
+Date: Thu, 24 Dec 2026 23:00:00 +0000
+Subject: Zero the padding of runtime strings and fasdumped primitive names
+
+0023 does this for the bytevectors and strings that the microcode
+allocates.  Two more places left the rest of the last word as it was,
+and fasdump writes whole words, so heap contents ended up in .bin and
+.com files:
+
+- %ustring-allocate, which gets its memory from allocate-nm-vector
+
+- the names in the primitive table that fasdump makes
+
+That garbage used to be the same in every build.  Now that restoring a
+band reads the entropy pool it is not, and about 200 compiled files
+differed between two builds of the same source.
+
+Forwarded: no
+---
+ src/microcode/primutl.c |    2 ++
+ src/runtime/string.scm  |   14 +++++++++-----
+ 2 files changed, 11 insertions(+), 5 deletions(-)
+
+--- a/src/microcode/primutl.c
++++ b/src/microcode/primutl.c
+@@ -491,6 +491,8 @@
+   (*start++) = (LONG_TO_FIXNUM (Primitive_Arity_Table[code]));
+   (*start++) = (MAKE_OBJECT (TC_MANIFEST_NM_VECTOR, n_words));
+   (*start) = (MAKE_OBJECT (0, n_chars));
++  /* Zero the padding, as all of it gets written to the file.  */
++  (start[n_words - 1]) = 0;
+   memcpy ((start + 1), source, (n_chars + 1));
+   return (start + n_words);
+ }
+--- a/src/runtime/string.scm
++++ b/src/runtime/string.scm
+@@ -44,6 +44,7 @@
+   (primitive-byte-set! 3)
+   (primitive-datum-ref 2)
+   (primitive-datum-set! 3)
++  (primitive-object-set! 3)
+   (primitive-type-ref 2)
+   (primitive-type-set! 3))
+ 
+@@ -105,11 +106,14 @@
+    (define-integrable byte0-index 16)))
+ 
+ (define (%ustring-allocate n-bytes length cp-size)
+-  (let ((string
+-	 (allocate-nm-vector (ucode-type unicode-string)
+-			     (fix:+ 1
+-				    (fix:lsh (fix:+ n-bytes byte->object-offset)
+-					     byte->object-shift)))))
++  (let* ((n-words
++	  (fix:+ 1
++		 (fix:lsh (fix:+ n-bytes byte->object-offset)
++			  byte->object-shift)))
++	 (string (allocate-nm-vector (ucode-type unicode-string) n-words)))
++    ;; Zero the last word, as fasdump writes any padding there.  #F is
++    ;; an object with all bits zero.
++    (primitive-object-set! string n-words #f)
+     (%set-ustring-length! string length)
+     (%set-ustring-flags! string cp-size) ;assumes cp-size in bottom bits
+     string))

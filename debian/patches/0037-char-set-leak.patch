@@ -1,0 +1,45 @@
+From: "Barak A. Pearlmutter" <barak+git@pearlmutter.net>
+Date: Thu, 24 Dec 2026 21:55:00 +0000
+Subject: Do not keep every char-set forever
+
+The table of registered predicates was key-weak, but its values are
+dispatch tags, which point back to the predicate, so no entry was ever
+dropped.  Every char-set registers its predicate, so every char-set was
+kept.  Use a key-ephemeral table.
+
+Reported, with this fix, by Mayer Goldberg.
+
+Forwarded: https://lists.gnu.org/archive/html/mit-scheme-devel/2026-12/msg00000.html
+---
+ src/runtime/global.scm          |    4 +++-
+ tests/runtime/test-char-set.scm |    8 +++++++-
+ 2 files changed, 10 insertions(+), 2 deletions(-)
+
+--- a/src/runtime/global.scm
++++ b/src/runtime/global.scm
+@@ -506,7 +506,9 @@
+ 	    get-keys clear!)))
+ 
+ (define (make-hashed-metadata-table)
+-  (let ((table (make-key-weak-eqv-hash-table)))
++  ;; Ephemeral, not weak: the metadata can refer to its key, as a
++  ;; predicate's dispatch tag does.
++  (let ((table (make-key-ephemeral-eqv-hash-table)))
+ 
+     (define (has? key)
+       (hash-table-exists? table key))
+--- a/tests/runtime/test-char-set.scm
++++ b/tests/runtime/test-char-set.scm
+@@ -382,4 +382,10 @@
+ 			 (< (segment-end (car tail))
+ 			    (segment-start (cadr tail)))
+ 			 #t))
+-		   items)))
+\ No newline at end of file
++		   items)))
++
++(define-test 'garbage-collection
++  (lambda ()
++    (let ((pair (weak-cons (char-set #\a #\b) #f)))
++      (gc-flip)
++      (assert-false (weak-pair/car? pair)))))

@@ -33,3 +33,7 @@
 0033-string-allocate-length.patch
 0034-fasdump-use-after-free.patch
 0035-x86-64-fixnum-lsh.patch
+0036-reseed-random-on-restore.patch
+0037-char-set-leak.patch
+0038-reader-nested-attributes.patch
+0039-zero-string-padding.patch

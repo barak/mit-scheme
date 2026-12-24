@@ -1,0 +1,57 @@
+From: "Barak A. Pearlmutter" <barak+git@pearlmutter.net>
+Date: Thu, 24 Dec 2026 21:55:00 +0000
+Subject: Reseed the default random source when a band is restored
+
+The state of the default random source is saved in the band, and nothing
+reseeded it on restore, so every process running a given band generated
+the same sequence: (random n) gave the same value each time Scheme was
+started, and so did (random-bytevector n).
+
+The receiver is added once the cold load's initialization cascade is
+done; adding it as part of the cascade breaks the cold load.
+
+Forwarded: no
+---
+ src/runtime/make.scm   |    3 +++
+ src/runtime/random.scm |   11 +++++++----
+ 2 files changed, 10 insertions(+), 4 deletions(-)
+
+--- a/src/runtime/make.scm
++++ b/src/runtime/make.scm
+@@ -463,6 +463,9 @@
+   ;; Triggering that starts the initialization cascade.
+   (seq:after-files-loaded 'trigger!))
+ 
++(call-pkg-init-proc '(runtime random-number)
++		    'reset-random-source-after-restore!)
++
+ ;; Done very late since it will look up lots of global variables.
+ (call-pkg-init-proc '(runtime library standard) 'finish-host-library-db!)
+ 
+--- a/src/runtime/random.scm
++++ b/src/runtime/random.scm
+@@ -523,10 +523,8 @@
+   ;; during the cold load -- the hash salts in comparator.scm, the
+   ;; dispatch cache numbers in dispatch-tag.scm -- is frozen into the
+   ;; band the load produces, so entropy here makes every build differ.
+-  ;; Restoring a band does not reseed, so a band has always handed
+-  ;; every process that runs it the same sequence; this only changes
+-  ;; which one.  (Open-coded: this runs before generic arithmetic and
+-  ;; the thread system are up.)
++  ;; Restoring the band reseeds from the entropy pool.  (Open-coded:
++  ;; this runs before generic arithmetic and the thread system are up.)
+   (let ((key (random-state-key state)))
+     (do ((i 0 (fix:+ i 1)))
+ 	((fix:>= i 32) unspecific)
+@@ -543,6 +541,11 @@
+ (seed-default-random-source!)
+ (seq:after-files-loaded 'add-action! seed-default-random-source!)
+ 
++;; The state is saved in the band, so without this every process that
++;; restores a given band would generate the same sequence.
++(define (reset-random-source-after-restore!)
++  (add-event-receiver! event:after-restore reset-default-random-source!))
++
+ (define (finalize-random-state-type!)
+   (named-structure/set-tag-description! random-state-tag
+     (new-make-define-structure-type 'vector

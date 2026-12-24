@@ -1,0 +1,68 @@
+From: "Barak A. Pearlmutter" <barak+git@pearlmutter.net>
+Date: Thu, 24 Dec 2026 21:55:00 +0000
+Subject: reader: allow a file attributes comment inside a datum
+
+An Emacs-style "-*- ... -*-" comment on the first two lines of a file
+makes the reader restart, but only the top level could do that, so
+inside a datum it was an error:
+
+  (define-library (foo)   ; -*- coding: utf-8 -*-
+
+  ;Unexpected read restart on: #[textual-input-port 12 for file: ...]
+
+The attributes have been processed by then, so carry on reading.
+
+Bug: https://lists.gnu.org/archive/html/mit-scheme-users/2026-09/msg00000.html
+Forwarded: no
+---
+ src/runtime/reader.scm           |    9 +++------
+ tests/runtime/test-readwrite.scm |   15 ++++++++++++++-
+ 2 files changed, 17 insertions(+), 7 deletions(-)
+
+--- a/src/runtime/reader.scm
++++ b/src/runtime/reader.scm
+@@ -133,7 +133,9 @@
+ (define (read-in-context db get-ctx)
+   (let ((object (dispatch db (get-ctx))))
+     (cond ((eof-object? object)	(error:premature-eof db))
+-	  ((eq? object restart-reading) (error:unexpected-restart db))
++	  ;; The attributes have been processed, and there's no going back
++	  ;; to the top level from here, so just treat it as a comment.
++	  ((eq? object restart-reading) (read-in-context db get-ctx))
+ 	  (else object))))
+ 
+ (define (ctx:object)
+@@ -1181,11 +1183,6 @@
+     (write-string "Unbalanced close parenthesis: " port)
+     (write char port)))
+ 
+-(define-read-error (unexpected-restart db)
+-  (lambda (db port)
+-    (write-string "Unexpected read restart on: " port)
+-    (write (db-port db) port)))
+-
+ (define-read-error (unsupported-vector string)
+   (lambda (string port)
+     (write-string "Unsupported vector prefix: " port)
+--- a/tests/runtime/test-readwrite.scm
++++ b/tests/runtime/test-readwrite.scm
+@@ -339,4 +339,17 @@
+     (assert-error (lambda () (read-from-string "(#1=(a b) #1=(b c))"))
+ 		  (list condition-type:read-error))
+     (assert-error (lambda () (read-from-string "(#1# #1=(b c))"))
+-		  (list condition-type:read-error))))
+\ No newline at end of file
++		  (list condition-type:read-error))))
++
++(define-test 'file-attributes-inside-datum
++  (lambda ()
++    (define (check string)
++      (call-with-temporary-file-pathname
++       (lambda (pathname)
++	 (call-with-output-file pathname
++	   (lambda (port)
++	     (write-string string port)))
++	 (assert-equal (read-file pathname) '((a b) c)))))
++    (check ";; -*- coding: utf-8 -*-\n(a b) c")
++    (check "(a ; -*- coding: utf-8 -*-\n b) c")
++    (check "(a\n #| -*- coding: utf-8 -*- |# b) c")))

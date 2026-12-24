@@ -200,7 +200,10 @@ A set of patches address a bunch of reproducibility issues.
 * the compiler gave every file a random 32-byte `*debugging-key*`;
 * `sf` stamped every `.bin` with the wall clock;
 * `fasdump` wrote the uninitialised padding after every string and
-  bytevector, so heap garbage landed in `.bin` and `.com` files;
+  bytevector, so heap garbage landed in `.bin` and `.com` files (patches
+  0023 and 0039; since patch 0036 reseeds the random source on startup,
+  such garbage differs from run to run, so any new leak of it will show
+  up here);
 * a band dumped by `disk-save` carried the garbage collector's timing
   history, the save time, and whatever the cold load had drawn from the
   entropy pool -- so the *compiler* differed between builds, and hence
