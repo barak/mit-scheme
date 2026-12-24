@@ -296,13 +296,18 @@ decode_fasl_header (SCHEME_OBJECT * raw, fasl_header_t * h)
   return (true);
 }
 
+/* A memory base of zero means that the file was written with absolute
+   addresses in its objects, either by a microcode with
+   HEAP_IN_LOW_MEMORY or by the portable fasdumper.  So in that case the
+   datum is the address, whichever representation this microcode uses. */
+
 SCHEME_OBJECT *
 fasl_object_address (SCHEME_OBJECT o, fasl_header_t * h)
 {
   if ((FASLHDR_MEMORY_BASE (h)) != 0)
     return ((FASLHDR_MEMORY_BASE (h)) + (object_datum (o)));
   if ((FASLHDR_ARCH (h)) == CURRENT_FASL_ARCH)
-    return (object_address (o));
+    return ((SCHEME_OBJECT *) (object_datum (o)));
   abort ();
   return (0);
 }
@@ -313,7 +318,7 @@ fasl_cc_address (SCHEME_OBJECT o, fasl_header_t * h)
   if ((FASLHDR_MEMORY_BASE (h)) != 0)
     return (((insn_t *) (FASLHDR_MEMORY_BASE (h))) + (object_datum (o)));
   if ((FASLHDR_ARCH (h)) == CURRENT_FASL_ARCH)
-    return (CC_ENTRY_ADDRESS (o));
+    return ((insn_t *) (object_datum (o)));
   abort ();
   return (0);
 }
@@ -324,7 +329,7 @@ fasl_cc_return (SCHEME_OBJECT o, fasl_header_t * h)
   if ((FASLHDR_MEMORY_BASE (h)) != 0)
     return (((insn_t *) (FASLHDR_MEMORY_BASE (h))) + (object_datum (o)));
   if ((FASLHDR_ARCH (h)) == CURRENT_FASL_ARCH)
-    return (CC_RETURN_ADDRESS (o));
+    return ((insn_t *) (object_datum (o)));
   abort ();
   return (0);
 }
@@ -337,7 +342,7 @@ fasl_raw_address_to_object (unsigned int type,
   if ((FASLHDR_MEMORY_BASE (h)) != 0)
     return (make_object (type, (address - (FASLHDR_MEMORY_BASE (h)))));
   if ((FASLHDR_ARCH (h)) == CURRENT_FASL_ARCH)
-    return (make_pointer_object (type, address));
+    return (make_object (type, ((unsigned long) address)));
   abort ();
   return (UNSPECIFIC);
 }
@@ -349,7 +354,7 @@ fasl_raw_address_to_cc_entry (insn_t * address, fasl_header_t * h)
     return (make_object (TC_COMPILED_ENTRY,
 			 (address - ((insn_t *) (FASLHDR_MEMORY_BASE (h))))));
   if ((FASLHDR_ARCH (h)) == CURRENT_FASL_ARCH)
-    return (MAKE_CC_ENTRY (address));
+    return (make_object (TC_COMPILED_ENTRY, ((unsigned long) address)));
   abort ();
   return (UNSPECIFIC);
 }
