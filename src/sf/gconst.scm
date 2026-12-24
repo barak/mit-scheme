@@ -34,15 +34,26 @@ USA.
   '(char-bits-limit
     char-code-limit
     false
-    fx-greatest
-    fx-least
-    fx-width
     scode-lambda-name:unnamed		;needed for cold load
     system-global-environment		;suppresses warnings about (access ...)
     the-empty-stream
     true
     undefined-scode-conditional-branch
     unspecific))
+
+(define global-target-constant-objects
+  (let ()
+    (define (target-type-code-length)
+      6)
+    (define (target-fx-width)
+      (- (* 8 (target-bytes-per-object)) (target-type-code-length)))
+    (define (target-fx-greatest)
+      (- (expt 2 (- (target-fx-width) 1)) 1))
+    (define (target-fx-least)
+      (- (expt 2 (- (target-fx-width) 1))))
+    `((fx-width ,target-fx-width)
+      (fx-greatest ,target-fx-greatest)
+      (fx-least ,target-fx-least))))
 
 (define global-primitives
   '((%make-tagged-object %make-tagged-object 2)

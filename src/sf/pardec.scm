@@ -233,7 +233,15 @@ USA.
 			  usual-integrations/constant-values)
 	  (for-each (constructor 'integrate)
 		    constant-names
-		    constant-values)))
+		    constant-values))
+	(receive (target-constant-names target-constant-values)
+	    (do-deletions usual-integrations/target-constant-names
+			  (map (lambda (procedure)
+				 (constant->integration-info (procedure)))
+			       usual-integrations/target-constant-procedures))
+	  (for-each (constructor 'integrate)
+		    target-constant-names
+		    target-constant-values)))
       (fold-right (let ((top-level-block
 			 (let loop ((block block))
 			   (if (block/parent block)

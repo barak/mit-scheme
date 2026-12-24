@@ -31,11 +31,17 @@ USA.
 (declare (usual-integrations)
 	 (integrate-external "object"))
 
+(define usual-integrations/target-constant-names)
+(define usual-integrations/target-constant-procedures)
 (define usual-integrations/constant-names)
 (define usual-integrations/constant-values)
 (define usual-integrations/constant-alist)
 
 (define (usual-integrations/cache!)
+  (set! usual-integrations/target-constant-names
+	(map car global-target-constant-objects))
+  (set! usual-integrations/target-constant-procedures
+	(map cadr global-target-constant-objects))
   (set! usual-integrations/constant-names
 	(list-copy global-constant-objects))
   (set! usual-integrations/constant-values
