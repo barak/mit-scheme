@@ -54,10 +54,12 @@ arg_byte (int n)
 SCHEME_OBJECT
 allocate_bytevector (unsigned long nbytes)
 {
+  if (nbytes > DATUM_MASK)
+    error_external_return ();
   SCHEME_OBJECT result
     = (allocate_non_marked_vector
        (TC_BYTEVECTOR,
-        bytevector_length_to_gc_length (nbytes),
+        (bytevector_length_to_gc_length (nbytes)),
         true));
   set_bytevector_length (result, nbytes);
   bytevector_set (result, nbytes, 0x00);
@@ -67,6 +69,8 @@ allocate_bytevector (unsigned long nbytes)
 SCHEME_OBJECT
 memory_to_bytevector (unsigned long n_bytes, const void * vp)
 {
+  if (n_bytes > DATUM_MASK)
+    error_external_return ();
   SCHEME_OBJECT result = (allocate_bytevector (n_bytes));
   memcpy (bytevector_data (result), vp, n_bytes);
   return result;
