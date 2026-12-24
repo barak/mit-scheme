@@ -224,7 +224,11 @@ USA.
 	     (filename (->namestring pathname)))
 	 (with-files-to-delete-locked
 	  (lambda ()
-	    (and (file-touch pathname)
+	    (and (ignore-errors
+		  (lambda () (file-touch pathname))
+		  ;; Must not try to enter the debugger or print a
+		  ;; stack trace (bug #66690).
+		  (lambda (condition) condition #f))
 		 (begin
 		   (updater
 		    (lambda (filenames)
