@@ -25,7 +25,7 @@
 
 # Processing to get DOS (or Win32 or OS/2) assembly language from "i386.m4".
 
-TEMP_FILE="m4.tmp"
+TEMP_FILE="m4-$$.tmp"
 SEEN_INPUT=0
 rm -f "${TEMP_FILE}"
 echo "changecom(\`;')" >> "${TEMP_FILE}"
