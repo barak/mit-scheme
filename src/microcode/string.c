@@ -110,7 +110,9 @@ string_to_char_pointer (SCHEME_OBJECT string, unsigned long * lp)
 DEFINE_PRIMITIVE ("STRING-ALLOCATE", Prim_string_allocate, 1, 1, 0)
 {
   PRIMITIVE_HEADER (1);
-  PRIMITIVE_RETURN (allocate_string (arg_nonnegative_integer (1)));
+  PRIMITIVE_RETURN
+    (allocate_string
+     (arg_ulong_index_integer (1, (1UL << DATUM_LENGTH))));
 }
 
 DEFINE_PRIMITIVE ("STRING?", Prim_string_p, 1, 1, 0)
