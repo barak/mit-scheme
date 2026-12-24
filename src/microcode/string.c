@@ -43,6 +43,8 @@ string_p (SCHEME_OBJECT object)
 SCHEME_OBJECT
 allocate_string (unsigned long nbytes)
 {
+  if (nbytes > DATUM_MASK)
+    error_external_return ();
   SCHEME_OBJECT result
     = (allocate_non_marked_vector (TC_CHARACTER_STRING,
 				   (legacy_string_length_to_gc_length (nbytes)),
@@ -54,6 +56,8 @@ allocate_string (unsigned long nbytes)
 SCHEME_OBJECT
 allocate_string_no_gc (unsigned long nbytes)
 {
+  if (nbytes > DATUM_MASK)
+    error_external_return ();
   SCHEME_OBJECT result
     = (allocate_non_marked_vector (TC_CHARACTER_STRING,
 				   (legacy_string_length_to_gc_length (nbytes)),
@@ -65,6 +69,8 @@ allocate_string_no_gc (unsigned long nbytes)
 SCHEME_OBJECT
 memory_to_string (unsigned long n_bytes, const void * vp)
 {
+  if (n_bytes > DATUM_MASK)
+    error_external_return ();
   SCHEME_OBJECT result = (allocate_string (n_bytes));
   memcpy ((legacy_string_data (result)), vp, n_bytes);
   return (result);
@@ -73,6 +79,8 @@ memory_to_string (unsigned long n_bytes, const void * vp)
 SCHEME_OBJECT
 memory_to_string_no_gc (unsigned long n_bytes, const void * vp)
 {
+  if (n_bytes > DATUM_MASK)
+    error_external_return ();
   SCHEME_OBJECT result = (allocate_string_no_gc (n_bytes));
   memcpy ((legacy_string_data (result)), vp, n_bytes);
   return (result);
