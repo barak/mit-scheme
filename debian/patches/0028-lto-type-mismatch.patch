@@ -3,6 +3,7 @@ Date: Wed, 30 Sep 2026 17:01:36 +0100
 Subject: inconsistent declarations
 
 Forwarded: yes
+Applied-Upstream: 42005fca1, c78b96a1c, c281354ff (reworked)
 
 An LTO compile (link-time global optimization of C code) reveals three
 inconsistent declarations, meaning an inconsistency between distinct

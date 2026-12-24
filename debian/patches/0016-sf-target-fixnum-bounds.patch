@@ -12,6 +12,7 @@ Compute them from target-bytes-per-object, remember what word size the
 cache was built for, and rebuild it if that has changed by the time a
 usual-integrations declaration is processed.
 Forwarded: yes
+Applied-Upstream: 9346f725c (reworked)
 ---
  src/sf/pardec.scm |  1 +
  src/sf/usicon.scm | 26 +++++++++++++++++++++-----

@@ -3,6 +3,7 @@ Date: Mon, 28 Sep 2026 12:35:22 +0100
 Subject: uxtrap.c: cast sigcontext registers through uintptr_t
 
 Forwarded: yes
+Applied-Upstream: 8674853cf
 
 On Linux the registers in a signal context are greg_t, which is 64-bit
 on every x86-64 kernel ABI -- including x32, where a pointer is 32 bits.

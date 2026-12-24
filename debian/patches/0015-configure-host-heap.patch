@@ -7,6 +7,7 @@ host cross-compiling to svm1-32le that is a cut from the 128MB default
 to 80MB, and compile-runtime dies with "Aborting!: out of memory".  Ask
 the host Scheme its word size instead.
 Forwarded: yes
+Applied-Upstream: a26dae744
 ---
  src/configure.ac | 15 +++++++++------
  1 file changed, 9 insertions(+), 6 deletions(-)
