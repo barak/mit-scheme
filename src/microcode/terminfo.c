@@ -26,7 +26,15 @@ and this notice must be preserved on all copies.  */
 
 #include "config.h"
 
-extern char * tparm (const char *, ...);
+#if defined(HAVE_TERMCAP_H)
+#  include <termcap.h>
+#elif defined(HAVE_TERM_H)
+#  include <term.h>
+#endif
+
+/* XXX This declaration should be omitted if a header file provides it! */
+extern char * tparm
+  (const char *, long, long, long, long, long, long, long, long, long);
 
 /* Interface to curses/terminfo library.
    Turns out that all of the terminfo-level routines look
@@ -35,20 +43,26 @@ extern char * tparm (const char *, ...);
    format is different too.  */
 
 char *
-tparam (const char * string,
-       char * outstring,
-       int len,
-       int arg1,
-       int arg2,
-       int arg3,
-       int arg4,
-       int arg5,
-       int arg6,
-       int arg7,
-       int arg8,
-       int arg9)
+tparam (const char * string, char * outstring, int len, ...)
 {
-  char * temp = (tparm (string, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9));
+  va_list ap;
+  int arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9;
+  char * temp;
+
+  va_start (ap, len);
+  arg1 = (va_arg (ap, int));
+  arg2 = (va_arg (ap, int));
+  arg3 = (va_arg (ap, int));
+  arg4 = (va_arg (ap, int));
+  arg5 = (va_arg (ap, int));
+  arg6 = (va_arg (ap, int));
+  arg7 = (va_arg (ap, int));
+  arg8 = (va_arg (ap, int));
+  arg9 = (va_arg (ap, int));
+  va_end (ap);
+
+  temp =
+    (tparm (string, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9));
   if (outstring == 0)
     outstring = ((char *) (malloc ((strlen (temp)) + 1)));
   strcpy (outstring, temp);
