@@ -340,3 +340,16 @@ USA.
 		  (list condition-type:read-error))
     (assert-error (lambda () (read-from-string "(#1# #1=(b c))"))
 		  (list condition-type:read-error))))
+
+(define-test 'file-attributes-inside-datum
+  (lambda ()
+    (define (check string)
+      (call-with-temporary-file-pathname
+       (lambda (pathname)
+	 (call-with-output-file pathname
+	   (lambda (port)
+	     (write-string string port)))
+	 (assert-equal (read-file pathname) '((a b) c)))))
+    (check ";; -*- coding: utf-8 -*-\n(a b) c")
+    (check "(a ; -*- coding: utf-8 -*-\n b) c")
+    (check "(a\n #| -*- coding: utf-8 -*- |# b) c")))
