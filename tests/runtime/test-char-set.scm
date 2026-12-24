@@ -383,3 +383,9 @@ USA.
 			    (segment-start (cadr tail)))
 			 #t))
 		   items)))
+
+(define-test 'garbage-collection
+  (lambda ()
+    (let ((pair (weak-cons (char-set #\a #\b) #f)))
+      (gc-flip)
+      (assert-false (weak-pair/car? pair)))))

@@ -447,7 +447,9 @@ USA.
 	    get-keys clear!)))
 
 (define (make-hashed-metadata-table)
-  (let ((table (make-key-weak-eqv-hash-table)))
+  ;; Ephemeral, not weak: the metadata can refer to its key, as a
+  ;; predicate's dispatch tag does.
+  (let ((table (make-key-ephemeral-eqv-hash-table)))
 
     (define (has? key)
       (hash-table-exists? table key))
