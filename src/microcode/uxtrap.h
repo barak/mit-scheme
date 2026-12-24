@@ -687,24 +687,21 @@ typedef struct
 
 #  ifdef __IA32__
 #    define SIGCONTEXT_RFREE(scp) ((SIGCONTEXT_FIRST_REG (scp)) [_REG_EDI])
-#    define HAVE_NETBSD_GENERIC_MCONTEXT
 #  endif
 
 #  ifdef __x86_64__
 #    define SIGCONTEXT_RFREE(scp) ((SIGCONTEXT_FIRST_REG (scp)) [_REG_RDI])
-#    define HAVE_NETBSD_GENERIC_MCONTEXT
 #  endif
 
-/* When I checked, on 2010-07-22, the only NetBSD ports without the
-   generic mcontext interface were IA-64 and usermode.  */
-
-#  ifdef HAVE_NETBSD_GENERIC_MCONTEXT
-#    define HAVE_SIGCONTEXT
-#    define SIGCONTEXT_NREGS _NGREG
-#    define SIGCONTEXT_FIRST_REG(scp) (((scp) -> uc_mcontext) . __gregs)
-#    define SIGCONTEXT_SP(scp) (_UC_MACHINE_SP (scp))
-#    define SIGCONTEXT_PC(scp) (_UC_MACHINE_PC (scp))
+#  ifdef __aarch64__
+#    define SIGCONTEXT_RFREE(scp) ((SIGCONTEXT_FIRST_REG (scp)) [_REG_X20])
 #  endif
+
+#  define HAVE_SIGCONTEXT
+#  define SIGCONTEXT_NREGS _NGREG
+#  define SIGCONTEXT_FIRST_REG(scp) (((scp) -> uc_mcontext) . __gregs)
+#  define SIGCONTEXT_SP(scp) (_UC_MACHINE_SP (scp))
+#  define SIGCONTEXT_PC(scp) (_UC_MACHINE_PC (scp))
 
 #  define INITIALIZE_UX_SIGNAL_CODES()                                  \
   do {                                                                  \
