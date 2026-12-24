@@ -44,6 +44,8 @@ allocate_bit_string (unsigned long length)
   long total_pointers;
   SCHEME_OBJECT result;
 
+  if (length > DATUM_MASK)
+    error_external_return ();
   total_pointers = (1 + (BIT_STRING_LENGTH_TO_GC_LENGTH (length)));
   result = (allocate_non_marked_vector (TC_BIT_STRING, total_pointers, true));
   memory_set (result, BIT_STRING_LENGTH_OFFSET, length);
@@ -549,6 +551,7 @@ ulong_significant_bits (unsigned long number)
 static SCHEME_OBJECT
 zero_to_bit_string (unsigned long length)
 {
+  assert (length <= DATUM_MASK);
   SCHEME_OBJECT result = (allocate_bit_string (length));
   clear_bit_string (result);
   return (result);
@@ -557,6 +560,7 @@ zero_to_bit_string (unsigned long length)
 static SCHEME_OBJECT
 ulong_to_bit_string (unsigned long length, unsigned long number)
 {
+  assert (length <= DATUM_MASK);
   if (number == 0)
     return (zero_to_bit_string (length));
   if (length < (ulong_significant_bits (number)))
@@ -579,6 +583,7 @@ btbs_consumer (void * result_ptr,
 static SCHEME_OBJECT
 bignum_to_bit_string (unsigned long length, SCHEME_OBJECT bignum)
 {
+  assert (length <= DATUM_MASK);
   switch (bignum_test (bignum))
     {
     case bignum_comparison_equal:
