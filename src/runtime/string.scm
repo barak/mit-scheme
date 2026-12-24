@@ -43,6 +43,7 @@ USA.
   (primitive-byte-set! 3)
   (primitive-datum-ref 2)
   (primitive-datum-set! 3)
+  (primitive-object-set! 3)
   (primitive-type-ref 2)
   (primitive-type-set! 3))
 
@@ -126,11 +127,14 @@ USA.
    (define-integrable byte0-index 16)))
 
 (define (%ustring-allocate n-bytes length cp-size)
-  (let ((string
-	 (allocate-nm-vector (ucode-type unicode-string)
-			     (fix:+ 1
-				    (fix:lsh (fix:+ n-bytes byte->object-offset)
-					     byte->object-shift)))))
+  (let* ((n-words
+	  (fix:+ 1
+		 (fix:lsh (fix:+ n-bytes byte->object-offset)
+			  byte->object-shift)))
+	 (string (allocate-nm-vector (ucode-type unicode-string) n-words)))
+    ;; Zero the last word, as fasdump writes any padding there.  #F is
+    ;; an object with all bits zero.
+    (primitive-object-set! string n-words #f)
     (%set-ustring-length! string length)
     (%set-ustring-flags! string cp-size) ;assumes cp-size in bottom bits
     string))
