@@ -56,7 +56,9 @@ allocate_bit_string (unsigned long length)
 DEFINE_PRIMITIVE ("BIT-STRING-ALLOCATE", Prim_bit_string_allocate, 1, 1, 0)
 {
   PRIMITIVE_HEADER (1);
-  PRIMITIVE_RETURN (allocate_bit_string (arg_ulong_integer (1)));
+  PRIMITIVE_RETURN
+    (allocate_bit_string
+     (arg_ulong_index_integer (1, (1UL << DATUM_LENGTH))));
 }
 
 /* (BIT-STRING? object)
@@ -102,7 +104,8 @@ set to zero if the initialization is false, one otherwise.")
 {
   SCHEME_OBJECT result;
   PRIMITIVE_HEADER (2);
-  result = allocate_bit_string (arg_ulong_integer (1));
+  result =
+    (allocate_bit_string (arg_ulong_index_integer (1, (1UL << DATUM_LENGTH))));
   fill_bit_string (result, (OBJECT_TO_BOOLEAN (ARG_REF (2))));
   PRIMITIVE_RETURN (result);
 }
@@ -656,7 +659,7 @@ error is signalled.")
   SCHEME_OBJECT object;
   PRIMITIVE_HEADER (2);
 
-  length = (arg_ulong_integer (1));
+  length = (arg_ulong_index_integer (1, (1UL << DATUM_LENGTH)));
   object = (ARG_REF (2));
   if (FIXNUM_P (object))
     {
