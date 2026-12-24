@@ -520,6 +520,11 @@ USA.
 (reset-default-random-source!)
 (seq:after-files-loaded 'add-action! reset-default-random-source!)
 
+;; The state is saved in the band, so without this every process that
+;; restores a given band would generate the same sequence.
+(define (reset-random-source-after-restore!)
+  (add-event-receiver! event:after-restore reset-default-random-source!))
+
 (define (finalize-random-state-type!)
   (named-structure/set-tag-description! random-state-tag
     (new-make-define-structure-type 'vector
