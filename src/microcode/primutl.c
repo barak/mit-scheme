@@ -491,6 +491,8 @@ make_table_entry (unsigned long code, SCHEME_OBJECT * start)
   (*start++) = (LONG_TO_FIXNUM (Primitive_Arity_Table[code]));
   (*start++) = (make_nmv_header (n_words));
   (*start) = (make_object (0, n_chars));
+  /* Zero the padding, as all of it gets written to the file.  */
+  (start[n_words - 1]) = 0;
   memcpy ((start + 1), source, (n_chars + 1));
   return (start + n_words);
 }
