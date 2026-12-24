@@ -1,0 +1,24 @@
+From: "Taylor R Campbell" <campbell+mit-scheme@mumble.net>
+Date: Thu, 24 Dec 2026 07:08:16 +0000
+Subject: primitive allocate-bytevector: Validate length.
+
+Origin: upstream, commit b25e053de42e5c5331b3d9372618bf7192fc3cbf
+Bug: https://savannah.gnu.org/bugs/?69124
+Applied-Upstream: b25e053de
+---
+ src/microcode/bytevector.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+--- a/src/microcode/bytevector.c
++++ b/src/microcode/bytevector.c
+@@ -89,7 +89,9 @@
+ DEFINE_PRIMITIVE ("allocate-bytevector", Prim_allocate_bytevector, 1, 1, 0)
+ {
+   PRIMITIVE_HEADER (1);
+-  PRIMITIVE_RETURN (allocate_bytevector (arg_ulong_integer (1)));
++  PRIMITIVE_RETURN
++    (allocate_bytevector
++     (arg_ulong_index_integer (1, (1UL << DATUM_LENGTH))));
+ }
+ 
+ DEFINE_PRIMITIVE ("bytevector?", Prim_bytevector_p, 1, 1, 0)

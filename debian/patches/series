@@ -27,3 +27,9 @@
 0027-uxtrap-sigcontext-uintptr.patch
 0028-lto-type-mismatch.patch
 0029-pkg-config-cross-build.patch
+0030-vector-cons-length.patch
+0031-bit-string-length.patch
+0032-bytevector-length.patch
+0033-string-allocate-length.patch
+0034-fasdump-use-after-free.patch
+0035-x86-64-fixnum-lsh.patch

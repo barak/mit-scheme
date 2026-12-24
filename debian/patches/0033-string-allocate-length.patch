@@ -1,0 +1,24 @@
+From: "Taylor R Campbell" <campbell+mit-scheme@mumble.net>
+Date: Thu, 24 Dec 2026 07:45:40 +0000
+Subject: primitive string-allocate: Validate length.
+
+Origin: upstream, commit 63bc9a2aa1a8b0a27782524c377edf76c3efef5a
+Bug: https://savannah.gnu.org/bugs/?69124
+Applied-Upstream: 63bc9a2aa
+---
+ src/microcode/string.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+--- a/src/microcode/string.c
++++ b/src/microcode/string.c
+@@ -112,7 +112,9 @@
+ DEFINE_PRIMITIVE ("STRING-ALLOCATE", Prim_string_allocate, 1, 1, 0)
+ {
+   PRIMITIVE_HEADER (1);
+-  PRIMITIVE_RETURN (allocate_string (arg_nonnegative_integer (1)));
++  PRIMITIVE_RETURN
++    (allocate_string
++     (arg_ulong_index_integer (1, (1UL << DATUM_LENGTH))));
+ }
+ 
+ DEFINE_PRIMITIVE ("STRING?", Prim_string_p, 1, 1, 0)

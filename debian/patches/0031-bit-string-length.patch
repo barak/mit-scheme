@@ -1,0 +1,43 @@
+From: "Taylor R Campbell" <campbell+mit-scheme@mumble.net>
+Date: Thu, 24 Dec 2026 07:07:37 +0000
+Subject: bit-string primitives: Validate lengths in constructors.
+
+Origin: upstream, commit 60c98fbe86493753d62e0c1b0ae360e95295e605
+Bug: https://savannah.gnu.org/bugs/?69124
+Applied-Upstream: 60c98fbe8
+---
+ src/microcode/bitstr.c | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+--- a/src/microcode/bitstr.c
++++ b/src/microcode/bitstr.c
+@@ -56,7 +56,9 @@
+ DEFINE_PRIMITIVE ("BIT-STRING-ALLOCATE", Prim_bit_string_allocate, 1, 1, 0)
+ {
+   PRIMITIVE_HEADER (1);
+-  PRIMITIVE_RETURN (allocate_bit_string (arg_ulong_integer (1)));
++  PRIMITIVE_RETURN
++    (allocate_bit_string
++     (arg_ulong_index_integer (1, (1UL << DATUM_LENGTH))));
+ }
+ 
+ /* (BIT-STRING? object)
+@@ -102,7 +104,8 @@
+ {
+   SCHEME_OBJECT result;
+   PRIMITIVE_HEADER (2);
+-  result = allocate_bit_string (arg_ulong_integer (1));
++  result =
++    (allocate_bit_string (arg_ulong_index_integer (1, (1UL << DATUM_LENGTH))));
+   fill_bit_string (result, (OBJECT_TO_BOOLEAN (ARG_REF (2))));
+   PRIMITIVE_RETURN (result);
+ }
+@@ -656,7 +659,7 @@
+   SCHEME_OBJECT object;
+   PRIMITIVE_HEADER (2);
+ 
+-  length = (arg_ulong_integer (1));
++  length = (arg_ulong_index_integer (1, (1UL << DATUM_LENGTH)));
+   object = (ARG_REF (2));
+   if (FIXNUM_P (object))
+     {

@@ -1,0 +1,52 @@
+From: "Taylor R Campbell" <campbell+mit-scheme@mumble.net>
+Date: Thu, 24 Dec 2026 06:26:33 +0000
+Subject: compiler/machines/x86-64: Fix fixnum-lsh by constant.
+
+Origin: upstream, commit bd1bdad5934063918b5809d665bb6804ed6afca8
+Bug: https://savannah.gnu.org/bugs/?69126
+Applied-Upstream: bd1bdad59
+
+Ternary IMUL takes a signed 32-bit immediate as the third operand,
+never a register.  So for the same reason we couldn't use
+with-unsigned-immediate-operand for IMUL in multiply-fixnum-constant,
+we can't use it in fixnum-lsh either.
+---
+ src/compiler/machines/x86-64/rulfix.scm | 20 +++++++++++---------
+ 1 file changed, 11 insertions(+), 9 deletions(-)
+
+--- a/src/compiler/machines/x86-64/rulfix.scm
++++ b/src/compiler/machines/x86-64/rulfix.scm
+@@ -541,12 +541,16 @@
+ 	       (LAP (SAL Q ,target (&U ,expt-of-2))
+ 		    (NEG Q ,target))
+ 	       (LAP (SAL Q ,target (&U ,expt-of-2))))))
+-	;; It is tempting to use WITH-SIGNED-IMMEDIATE-OPERAND here to
+-	;; get an operand for an otherwise common IMUL instruction,
+-	;; but ternary IMUL takes a 32-bit immediate, whereas binary
+-	;; IMUL takes an r/m and not an immediate, so these really
+-	;; must be different cases.
+-	((fits-in-signed-long? constant)
++	(else
++	 (imul-constant target constant))))
++
++(define (imul-constant target constant)
++  ;; It is tempting to use WITH-SIGNED-IMMEDIATE-OPERAND here to
++  ;; get an operand for an otherwise common IMUL instruction,
++  ;; but ternary IMUL takes a 32-bit immediate, whereas binary
++  ;; IMUL takes an r/m and not an immediate, so these really
++  ;; must be different cases.
++  (cond ((fits-in-signed-long? constant)
+ 	 ;; target must be a register!
+ 	 (LAP (IMUL Q ,target ,target (& ,constant))))
+ 	(else
+@@ -819,9 +823,7 @@
+ 	   (if (and overflow? (> n 1))
+ 	       ;; SHL fails to set the overflow flag for n>1, so
+ 	       ;; instead we multiply by an immediate.
+-	       (with-unsigned-immediate-operand (expt 2 n)
+-		 (lambda (operand)
+-		   (LAP (IMUL Q ,target ,target ,operand))))
++	       (imul-constant target (expt 2 n))
+ 	       (LAP (SHL Q ,target (&U ,n)))))
+ 	  (else
+ 	   (assert (not overflow?))
