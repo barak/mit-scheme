@@ -14,7 +14,7 @@ clean:
 build: prhello-shim.so prhello-types.bin prhello-const.bin
 
 prhello-shim.so: prhello-shim.o
-	$(CC) -shared -fPIC -o $@ $^ `pkg-config --libs gtk+-3.0`
+	$(CC) -shared -fPIC -o $@ prhello-shim.o `pkg-config --libs gtk+-3.0`
 
 prhello-shim.o: prhello-shim.c
 	$(CC) -I$(AUXDIR) -Wall -fPIC `pkg-config --cflags gtk+-3.0` -o $@ -c $<
@@ -34,7 +34,7 @@ prhello-const.scm: prhello-const
 	./prhello-const
 
 prhello-const: prhello-const.o
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS) `pkg-config --libs gtk+-3.0`
+	$(CC) $(CFLAGS) -o $@ prhello-const.o $(LDFLAGS) `pkg-config --libs gtk+-3.0`
 
 prhello-const.o: prhello-const.c
 	$(CC) `pkg-config --cflags gtk+-3.0` $(CFLAGS) -o $@ -c $<
