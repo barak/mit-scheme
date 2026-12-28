@@ -56,9 +56,8 @@ noinst_PROGRAMS = blowfish-const$(EXEEXT)
 blowfish_const_SOURCES = blowfish.h blowfish-shim.h
 nodist_blowfish_const_SOURCES = blowfish-const.c
 
-blowfish-shim.c: stamp-shim
-blowfish-const.c: stamp-shim
-blowfish-types.bin: stamp-shim
+blowfish-shim.c blowfish-const.c blowfish-types.bin: stamp-shim
+	@:
 stamp-shim: blowfish-shim.h $(cdecls)
 	echo '(generate-shim "blowfish" "#include \"blowfish-shim.h\"")' \
 	    | $(MIT_SCHEME_EXE) --batch-mode

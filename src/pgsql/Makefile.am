@@ -57,9 +57,8 @@ noinst_PROGRAMS = pgsql-const$(EXEEXT)
 pgsql_const_SOURCES = pgsql-shim.h
 nodist_pgsql_const_SOURCES = pgsql-const.c
 
-pgsql-shim.c: stamp-shim
-pgsql-const.c: stamp-shim
-pgsql-types.bin: stamp-shim
+pgsql-shim.c pgsql-const.c pgsql-types.bin: stamp-shim
+	@:
 stamp-shim: pgsql-shim.h $(cdecls)
 	echo '(generate-shim "pgsql" "#include \"pgsql-shim.h\"")' \
 	    | $(MIT_SCHEME_EXE) --batch-mode

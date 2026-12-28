@@ -57,9 +57,8 @@ noinst_PROGRAMS = x11-const$(EXEEXT)
 x11_const_SOURCES = x11-shim.h x11.h
 nodist_x11_const_SOURCES = x11-const.c
 
-x11-shim.c: stamp-shim
-x11-const.c: stamp-shim
-x11-types.bin: stamp-shim
+x11-shim.c x11-const.c x11-types.bin: stamp-shim
+	@:
 stamp-shim: x11-shim.h x11.h $(cdecls)
 	echo '(generate-shim "x11" "#include \"x11-shim.h\"")' \
 	    | $(MIT_SCHEME_EXE) --batch-mode

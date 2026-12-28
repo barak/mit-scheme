@@ -56,9 +56,8 @@ noinst_PROGRAMS = gdbm-const$(EXEEXT)
 gdbm_const_SOURCES = gdbm-shim.h
 nodist_gdbm_const_SOURCES = gdbm-const.c
 
-gdbm-shim.c: stamp-shim
-gdbm-const.c: stamp-shim
-gdbm-types.bin: stamp-shim
+gdbm-shim.c gdbm-const.c gdbm-types.bin: stamp-shim
+	@:
 stamp-shim: gdbm-shim.h $(cdecls)
 	echo '(generate-shim "gdbm" "#include \"gdbm-shim.h\"")' \
 	    | $(MIT_SCHEME_EXE) --batch-mode
