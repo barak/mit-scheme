@@ -39,9 +39,12 @@ ffi_test_shim_la_LDFLAGS = -module -avoid-version -shared
 noinst_PROGRAMS = ffi-test-const
 ffi_test_const_SOURCES = ffi-test-const.c ffi-test-shim.h
 
-ffi-test-shim.c ffi-test-const.c ffi-test-types.bin: ffi-test.cdecl ffi-test.h
+ffi-test-shim.c ffi-test-const.c ffi-test-types.bin: stamp-shim
+	@:
+stamp-shim: ffi-test.cdecl ffi-test.h
 	echo '(generate-shim "ffi-test" "#include \"ffi-test.h\"")' \
 	| $(MIT_SCHEME_EXE) --batch-mode
+	echo "done" > $@
 
 ffi-test-const.bin: ffi-test-const.scm
 	echo '(sf "ffi-test-const")' | $(MIT_SCHEME_EXE) --batch-mode
@@ -53,7 +56,7 @@ ffi-test.bin ffi-test.bci ffi-test.com ffi-test-unx.pkd: \
     ffi-test.scm ffi-test-const.bin ffi-test-types.bin
 	echo '(load "compile.scm")' | $(MIT_SCHEME_EXE) --batch-mode
 
-CLEANFILES = ffi-test-const* ffi-test-shim.c
+CLEANFILES = ffi-test-const* ffi-test-shim.c stamp-shim
 CLEANFILES += *.bin *.ext *.com *.bci *.moc *.fni *.crf *.fre *.pkd
 MAINTAINERCLEANFILES = Makefile.in aclocal.m4 compile config.* configure
 MAINTAINERCLEANFILES += depcomp install-sh ltmain.sh missing

@@ -25,3 +25,4 @@
 /ffi-test-const.c
 /ffi-test-const.scm
 /ffi-test-shim.c
+/stamp-shim
